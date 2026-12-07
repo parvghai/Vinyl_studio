@@ -6,7 +6,7 @@ A desktop app for human-AI music co-creation. Choose a note and hear a trained L
 
 ## Windows download and installation
 
-Get the installer and SHA-256 checksum from [GitHub Releases](https://github.com/parvghai/AI_and_arts/releases).
+Get the installer and SHA-256 checksum from [GitHub Releases](https://github.com/parvghai/Vinyl_studio/releases).
 For v1.0.0, download `VinylStudio-Setup-v1.0.0-x64.exe`, run it, and follow the setup wizard.
 Launch **Vinyl Studio** from the Start Menu or the optional desktop shortcut.
 Uninstall through Windows Settings → Apps. Saved sessions are retained separately.
