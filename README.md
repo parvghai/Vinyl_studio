@@ -1,108 +1,91 @@
 # Vinyl Studio
 
-A desktop app for human-AI music co-creation. Choose a note and hear a trained LSTM generate a short continuation. Replay, regenerate and export your composition as MIDI.
+**Compose music one phrase at a time with a local AI partner.**
 
-![Vinyl Studio desktop interface with musical cue controls, vinyl-inspired composition view, and playback controls](UI.png)
+Play a note and hear a short reply. Keep it, try a variation, or steer the next phrase with another note. Follow the composition on a spinning record or a timeline, then export it as MIDI.
 
-## Windows download and installation
+[Download for Windows x64](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.0.0) · [Run the latest source](#run-the-latest-source) · [Explore collaboration modes](#collaboration-modes) · [Contribute](.github/CONTRIBUTING.md)
 
-Get the installer and SHA-256 checksum from [GitHub Releases](https://github.com/parvghai/Vinyl_studio/releases).
-For v1.0.0, download `VinylStudio-Setup-v1.0.0-x64.exe`, run it, and follow the setup wizard.
-Launch **Vinyl Studio** from the Start Menu or the optional desktop shortcut.
-Uninstall through Windows Settings → Apps. Saved sessions are retained separately.
+![Vinyl Studio with note controls, a circular composition view and phrase history](UI.png)
 
-The installer includes Python, Tcl/Tk, CPU PyTorch, NumPy, Mido, and both trained models.
-No Python installation, terminal, pip, GPU, account, or additional model download is needed.
-Generation and playback run locally and require no network connection after installation.
-Installation is per user and normally does not require administrator privileges.
-The installer is **unsigned**; no code-signing certificate was available for this release.
+## Choose a version
 
-Windows 10/11 x64 is the build target. See the [release validation record](packaging/windows/VALIDATION.md)
-for the exact tested OS, limitations, and results; other Windows versions are not claimed as verified.
-Allow approximately 1 GB of free storage and enough RAM for the bundled models.
-Installed preferences and sessions are stored under `%LOCALAPPDATA%\Vinyl Studio\logs`.
+| | [Windows installer · v1.0.0](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.0.0) | [Source · main](#run-the-latest-source) |
+| --- | --- | --- |
+| Setup | Standalone Windows x64 installer | Python 3.11+ with Tcl/Tk |
+| Included | Two trained models, playback, session restore and MIDI export | All installer features plus musical memory, ranked replies, six collaboration modes and the Creative Freedom dial |
+| Best for | Getting started without installing Python | Trying the latest collaboration tools |
 
-The interface scales controls, spacing, fonts, and vinyl drawings together as the window changes size.
-The executable declares Per-Monitor V2 DPI awareness, matching the existing application setup.
-Physical DPI validation and simulated scale checks are listed separately in the validation record;
-passing simulated 100–250% coordinate tests does not establish physical support at every scaling setting.
+Both versions generate music locally and work offline after setup. A GPU is optional.
 
-## Run from source (developers)
+### Install on Windows
 
-Use **Windows 10 or 11 with 64-bit Python 3.11 or newer**, including Tcl/Tk. Python from python.org includes Tcl/Tk in its standard Windows installation.
-
-Clone this repository, open its folder, and run:
+1. Download [VinylStudio-Setup-v1.0.0-x64.exe](https://github.com/parvghai/Vinyl_studio/releases/download/v1.0.0/VinylStudio-Setup-v1.0.0-x64.exe) (217 MB). Allow about 1 GB of free disk space.
+2. The installer is **unsigned**. Compare its SHA-256 hash with the [published checksum](https://github.com/parvghai/Vinyl_studio/releases/download/v1.0.0/VinylStudio-Setup-v1.0.0-x64.exe.sha256) before running it.
+3. Follow the setup wizard and open **Vinyl Studio** from the Start menu.
 
 ```powershell
+Get-FileHash .\VinylStudio-Setup-v1.0.0-x64.exe -Algorithm SHA256
+```
+
+The installer targets Windows 10 and 11 x64. See the [Windows validation record](packaging/windows/VALIDATION.md) for tested configurations and display scaling. Windows Settings can uninstall the app. Saved sessions and preferences remain under `%LOCALAPPDATA%\Vinyl Studio\logs`.
+
+### Run the latest source
+
+Use 64-bit Python 3.11 or newer with Tcl/Tk on Windows. With Git installed, run the following in PowerShell.
+
+```powershell
+git clone https://github.com/parvghai/Vinyl_studio.git
+cd Vinyl_studio
 python main.py
 ```
 
-You can also double-click `main.py` when Windows associates `.py` files with Python.
+Both trained models are included. If dependencies are missing, the first launch installs them into a private `.venv`. Keep your internet connection available during setup. If setup is interrupted, run `python main.py` again and check `setup.log` for details.
 
-On the first launch, a setup window automatically installs PyTorch and MIDI support into a private `.venv` folder if your current Python needs them. Keep an internet connection available until setup finishes. Later launches work offline. If setup is interrupted, run `main.py` again to retry. Details are saved in the local `setup.log`.
+## Compose your first phrase
 
-Both trained models are included in `models/runtime/` (about 96 MB combined). A GPU is optional. Playback uses the Windows MIDI synthesizer, with a local tone fallback.
+1. Press **C** and listen to the reply. Press **E**, then **G**, waiting for each reply.
+2. Select a phrase in **Phrase History** to hear it again. Switch to **Timeline** to inspect the timing.
+3. Use **Regenerate** to replace the last reply while keeping your cue. **Undo** removes the entire last turn.
+4. Choose **Export MIDI** to continue in a music editor. To resume in Vinyl Studio, export the interaction log and open it with **Restore session**.
 
-## Use
+**Generation Settings** controls the model, duration, tempo and temperature. Playback uses the Windows MIDI synthesizer with a local tone fallback.
 
-- Click C, D, E, F, G, A or B to generate a phrase. The matching keyboard keys work too.
-- Open **Generation Settings** to choose the model, response duration, tempo and temperature.
-- Switch between circular and timeline views. Click a phrase card to replay it.
-- Use **Regenerate**, **Undo**, playback controls and the seek bar to refine the composition.
-- Export MIDI or a session log. **Restore session** opens a saved interaction log.
+## Collaboration modes
 
-LoRA starts OFF. If you have a compatible adapter, enable LoRA, choose **Browse**, and apply its `.pt` file. Adapters are optional and are supplied separately. The compact models retain compatibility with adapters for their original training checkpoints.
+Available in the source version. Start with **Develop** at **50%** freedom. To compare responses to the same cue, switch to **Follow**, lower the dial, and select **Regenerate**. Then try **Surprise** with higher freedom.
 
-### Collaborating with the model (source version)
-
-Try playing C, E and G on successive turns. Choose **Follow** and lower **Creative Freedom** to encourage an echo. Switch to **Develop** and press **Regenerate** to hear another interpretation of the same cue. Undo removes the last turn. Regenerate replaces it using the current controls.
-
-| Mode | Musical direction |
+| Mode | How the model responds |
 | --- | --- |
-| Follow | Echo the remembered human notes |
-| Develop | Transpose and vary their intervals |
-| Answer | Move against your last pitch change |
-| Surprise | Favor less familiar pitch classes |
-| Contrast | Favor a different register and note density |
-| Resolve | End on your selected note |
+| Follow | Favors an echo of your remembered notes |
+| Develop | Transposes and varies the intervals in your motif |
+| Answer | Favors motion opposite to your last pitch change |
+| Surprise | Favors pitch classes you have heard less recently |
+| Contrast | Looks for a change in register and note density |
+| Resolve | Ends the reply on your chosen note |
 
-Click or drag around the dial, scroll over it, or focus it and use the arrow keys. Home and End select 0% and 100%. The default **Develop / 50%** keeps the base temperature unchanged. Lower freedom favors closer matches. Higher freedom increases sampling temperature and rewards novelty. These are preferences, except for the fixed final note in Resolve.
+Drag the **Creative Freedom** dial or use the mouse wheel. With the dial focused, use the arrow keys for small adjustments or **Home** and **End** for the limits. At 50%, the base temperature is unchanged. Higher values encourage novelty and increase sampling temperature.
 
-Memory uses the most frequent three-note human cue sequence, including the current cue, with recent ties preferred. It also tracks the last four replies for register, density and recent pitches. Memory follows the composition through undo, clear and restore. It does not update the model weights.
+<details>
+<summary>How musical memory and candidate ranking work</summary>
 
-Each model turn ranks three sampled replies and one variation that keeps the first reply's timing and dynamics. Only the winner enters playback and the composition. Session JSON stores the motif, mode, freedom, effective temperature, candidate scores and zero-based winner index under each interaction's `metadata.collaboration`. Restoring a session recalls its last mode and freedom when available.
+Vinyl Studio remembers the most frequent three-note sequence in your cues, including the current note. Ties favor the most recent sequence. The last four replies provide context for pitch range, recent notes and rhythmic density. Undo, clear and restore all update this context without retraining the model.
 
-## Included models
+Each turn compares three sampled replies and a variation that preserves the first reply's timing and dynamics. The selected reply enters the composition. Each interaction's `metadata.collaboration` in the session JSON records the motif, mode, freedom, effective temperature, candidate scores and zero-based selection index. Restoring a session recalls its last mode and freedom when available.
 
-| Model | Architecture | Inference file |
-| --- | --- | --- |
-| Baseline | 3 LSTM layers, 512 hidden units | approximately 24 MB |
-| Experimental | 4 LSTM layers, 768 hidden units | approximately 72 MB |
+</details>
 
-The inference files preserve every trained tensor and the model configuration. Optimizer and scheduler state used during training has been omitted. Random sampling means successive generated phrases can differ.
+## Models and training data
 
-The models were trained using MIDI from the Artificial Audio Multitracks dataset. [Dataset record](https://doi.org/10.5281/zenodo.5794629)
+| Model | LSTM layers | Hidden units per layer | File size |
+| --- | ---: | ---: | ---: |
+| Baseline | 3 | 512 | 24 MB |
+| Experimental | 4 | 768 | 72 MB |
 
-This repository contains the application, its required Python modules, the inference models and dependency setup. Sessions, display preferences and setup files are created locally during use.
+Both models were trained on MIDI from [Artificial Audio Multitracks](https://doi.org/10.5281/zenodo.5794629). The [runtime checkpoints](models/runtime/) contain the trained weights and configuration. Sampling can produce a different reply each time.
 
-## Build the Windows installer
+Optional LoRA adapters are supplied separately. To use one, enable **LoRA**, select **Browse**, and apply a compatible `.pt` file. LoRA starts disabled.
 
-Use Windows x64, Python 3.14.7 with Tcl/Tk, and Inno Setup 7.1.1. The v1.0.0 build dependency
-versions are recorded in `packaging/windows/build-lock.txt`.
+## Project resources
 
-```powershell
-python -m venv .build-venv
-.\.build-venv\Scripts\python.exe -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r packaging/windows/build-lock.txt
-.\packaging\windows\build.ps1 -Python "$PWD\.build-venv\Scripts\python.exe"
-.\packaging\windows\verify-install.ps1
-```
-
-Pass `-ISCC "C:\path\to\ISCC.exe"` if Inno Setup is installed elsewhere.
-The build produces a one-directory app under `dist/VinylStudio`, then an installer and checksum under `release`.
-The build script gates installer creation on the packaged smoke test. The installation verification script
-performs a temporary installation and uninstall, exercising the installed binary with Python removed from PATH.
-It uses the application's normal shortcut and uninstall registration, so run it on a build/test account
-without an existing Vinyl Studio installation.
-`.github/workflows/windows-release.yml` repeats these checks on Windows and publishes tag builds only
-when a release does not already exist. Update version metadata before creating future version tags.
-Pinned dependencies make the process repeatable; byte-for-byte identical binaries are not guaranteed.
+[Development and testing](.github/CONTRIBUTING.md) · [Windows packaging](.github/CONTRIBUTING.md#build-the-windows-installer) · [Report an issue](https://github.com/parvghai/Vinyl_studio/issues/new/choose)

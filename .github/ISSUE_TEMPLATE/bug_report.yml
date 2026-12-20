@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a problem with setup, composition, playback, or export.
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private paths and personal information from screenshots and logs.
+  - type: input
+    id: version
+    attributes:
+      label: Vinyl Studio version
+      placeholder: v1.0.0 installer or source commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and setup
+      placeholder: Windows 11 x64, 150% display scaling, Python 3.14 if running from source
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the model, notes, tempo, mode, and freedom setting when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: What did you expect to see or hear? What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Error messages or screenshots
+      description: For installation problems, include the relevant lines from setup.log if available.
