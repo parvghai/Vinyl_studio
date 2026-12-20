@@ -29,7 +29,7 @@ Describe what changed and which checks you ran in your pull request. For interfa
 
 ## Build the Windows installer
 
-Use Windows x64, Python 3.14.7 with Tcl/Tk, and Inno Setup 7.1.1. The v1.0.0 build dependency
+Use Windows x64, Python 3.14.7 with Tcl/Tk, and Inno Setup 7.1.1. The v1.1.0 build dependency
 versions are recorded in `packaging/windows/build-lock.txt`.
 
 ```powershell
@@ -45,6 +45,13 @@ The build script gates installer creation on the packaged smoke test. The instal
 performs a temporary installation and uninstall, exercising the installed binary with Python removed from PATH.
 It uses the application's normal shortcut and uninstall registration, so run it on a build/test account
 without an existing Vinyl Studio installation.
-`.github/workflows/windows-release.yml` repeats these checks on Windows and publishes tag builds only
-when a release does not already exist. Update version metadata before creating future version tags.
+
+To test an upgrade, place the [original v1.0.0 installer](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.0.0)
+in `release` and run `.\packaging\windows\verify-install.ps1 -Upgrade`. This optional local test
+verifies the previous installer's SHA-256, installs it in a temporary directory, applies v1.1.0,
+checks the installed version and exercises the application before uninstalling it.
+
+`.github/workflows/windows-release.yml` runs the fresh installation checks on Windows and publishes
+tag builds only when a release does not already exist. Update version metadata and
+[`RELEASE.md`](../packaging/windows/RELEASE.md) before creating future version tags.
 Pinned dependencies make the process repeatable; byte-for-byte identical binaries are not guaranteed.

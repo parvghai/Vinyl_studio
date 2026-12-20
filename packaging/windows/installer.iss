@@ -1,7 +1,9 @@
 [Setup]
 AppId={{BD773150-B88F-44D5-A673-FC0929C62E49}
 AppName=Vinyl Studio
-AppVersion=1.0.0
+AppVersion=1.1.0
+VersionInfoVersion=1.1.0.0
+VersionInfoProductVersion=1.1.0.0
 AppPublisher=Vinyl Studio
 AppPublisherURL=https://github.com/parvghai/Vinyl_studio
 DefaultDirName={localappdata}\Programs\Vinyl Studio
@@ -12,7 +14,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
 OutputDir=..\..\release
-OutputBaseFilename=VinylStudio-Setup-v1.0.0-x64
+OutputBaseFilename=VinylStudio-Setup-v1.1.0-x64
 SetupIconFile=vinyl.ico
 UninstallDisplayIcon={app}\VinylStudio.exe
 Compression=lzma2

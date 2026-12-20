@@ -4,29 +4,25 @@
 
 Play a note and hear a short reply. Keep it, try a variation, or steer the next phrase with another note. Follow the composition on a spinning record or a timeline, then export it as MIDI.
 
-[Download for Windows x64](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.0.0) · [Run the latest source](#run-the-latest-source) · [Explore collaboration modes](#collaboration-modes) · [Contribute](.github/CONTRIBUTING.md)
+[Download v1.1.0 for Windows x64](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.1.0) · [Run the latest source](#run-the-latest-source) · [Explore collaboration modes](#collaboration-modes) · [Contribute](.github/CONTRIBUTING.md)
 
 ![Vinyl Studio with note controls, a circular composition view and phrase history](UI.png)
 
-## Choose a version
+## Get started
 
-| | [Windows installer · v1.0.0](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.0.0) | [Source · main](#run-the-latest-source) |
-| --- | --- | --- |
-| Setup | Standalone Windows x64 installer | Python 3.11+ with Tcl/Tk |
-| Included | Two trained models, playback, session restore and MIDI export | All installer features plus musical memory, ranked replies, six collaboration modes and the Creative Freedom dial |
-| Best for | Getting started without installing Python | Trying the latest collaboration tools |
-
-Both versions generate music locally and work offline after setup. A GPU is optional.
+**New in [v1.1.0](https://github.com/parvghai/Vinyl_studio/releases/tag/v1.1.0)** · Musical memory, ranked replies, six collaboration modes and the Creative Freedom dial are included in the Windows installer. Both trained models run locally without a dedicated GPU.
 
 ### Install on Windows
 
-1. Download [VinylStudio-Setup-v1.0.0-x64.exe](https://github.com/parvghai/Vinyl_studio/releases/download/v1.0.0/VinylStudio-Setup-v1.0.0-x64.exe) (217 MB). Allow about 1 GB of free disk space.
-2. The installer is **unsigned**. Compare its SHA-256 hash with the [published checksum](https://github.com/parvghai/Vinyl_studio/releases/download/v1.0.0/VinylStudio-Setup-v1.0.0-x64.exe.sha256) before running it.
+1. Download [VinylStudio-Setup-v1.1.0-x64.exe](https://github.com/parvghai/Vinyl_studio/releases/download/v1.1.0/VinylStudio-Setup-v1.1.0-x64.exe) (217 MB). Allow about 1 GB of free disk space.
+2. The installer is **unsigned**. Compare its SHA-256 hash with the [published checksum](https://github.com/parvghai/Vinyl_studio/releases/download/v1.1.0/VinylStudio-Setup-v1.1.0-x64.exe.sha256) before running it.
 3. Follow the setup wizard and open **Vinyl Studio** from the Start menu.
 
 ```powershell
-Get-FileHash .\VinylStudio-Setup-v1.0.0-x64.exe -Algorithm SHA256
+Get-FileHash .\VinylStudio-Setup-v1.1.0-x64.exe -Algorithm SHA256
 ```
+
+Upgrading from v1.0.0? Save your work, close Vinyl Studio and run the new installer under the same Windows account.
 
 The installer targets Windows 10 and 11 x64. See the [Windows validation record](packaging/windows/VALIDATION.md) for tested configurations and display scaling. Windows Settings can uninstall the app. Saved sessions and preferences remain under `%LOCALAPPDATA%\Vinyl Studio\logs`.
 
@@ -53,7 +49,7 @@ Both trained models are included. If dependencies are missing, the first launch 
 
 ## Collaboration modes
 
-Available in the source version. Start with **Develop** at **50%** freedom. To compare responses to the same cue, switch to **Follow**, lower the dial, and select **Regenerate**. Then try **Surprise** with higher freedom.
+Start with **Develop** at **50%** freedom. To compare responses to the same cue, switch to **Follow**, lower the dial, and select **Regenerate**. Then try **Surprise** with higher freedom.
 
 | Mode | How the model responds |
 | --- | --- |
