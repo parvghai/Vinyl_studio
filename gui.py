@@ -6,6 +6,7 @@ from tkinter import messagebox, ttk, filedialog
 from datetime import datetime, timezone
 from time import perf_counter
 from ai_generator import RuleBasedGenerator
+from collaboration import collaborate
 from composition import (Composition, human_note_duration, sanitize_timeline,
                          validate_timeline)
 from config import DEFAULT_BPM, DEFAULT_CONTINUATION, LOG_DIR, NOTES
@@ -47,6 +48,8 @@ class MusicApp:
         self.generator = RuleBasedGenerator()
         self.ml_generator = LSTMGenerator(model_checkpoint('best_model_3x512.pt', APP_DIR))
         self.temperature = tk.DoubleVar(value=0.75)
+        self.mode = tk.StringVar(value="Develop")
+        self.freedom = tk.IntVar(value=50)
         self.model_choice = tk.StringVar(value="LSTM 3x512 (baseline)")
         if (self.ml_generator.config.get("layers") == 4 and
                 self.ml_generator.config.get("hidden_size") == 768):
@@ -196,7 +199,8 @@ class MusicApp:
         self.player.stop()
         self.status.set("AI generating...")
         threading.Thread(target=self._safe_generate_worker,
-                         args=(note,duration,bpm,temperature,chosen_at,previous,input_interval),daemon=True).start()
+                         args=(note,duration,bpm,temperature,chosen_at,previous,input_interval,
+                               self.mode.get(), self.freedom.get(), self.lora.enabled.get()),daemon=True).start()
 
     def _handle_note_key(self, event: tk.Event) -> str | None:
         """Use natural-note keys globally; H is accepted as German B natural."""
@@ -224,10 +228,9 @@ class MusicApp:
         self._refresh_model_label()
         self.lora.model_changed()
 
-    def _safe_generate_worker(self, note: str, duration: float, bpm: int, temperature: float,
-                              chosen_at: str, previous: list[dict], input_interval: float | None) -> None:
+    def _safe_generate_worker(self, *args) -> None:
         try:
-            self._generate_worker(note,duration,bpm,temperature,chosen_at,previous,input_interval)
+            self._generate_worker(*args)
         except Exception as exc:
             try:
                 self.root.after(0,lambda error=str(exc):self._generation_failed(error))
@@ -235,28 +238,30 @@ class MusicApp:
                 pass
 
     def _generate_worker(self, note: str, duration: float, bpm: int, temperature: float,
-                         chosen_at: str, previous: list[dict], input_interval: float | None) -> None:
+                         chosen_at: str, previous: list[dict], input_interval: float | None,
+                         mode: str = "Develop", freedom: int = 50, lora_enabled: bool | None = None) -> None:
+        if lora_enabled is None:
+            lora_enabled = self.lora.enabled.get()
         started = perf_counter()
         composition_end = float(self.composition.end_time)
         continuation_boundary = composition_end + human_note_duration(bpm)
         error = None
         active_model = False
+        request = (self.composition, note, duration, bpm, mode, freedom, temperature)
         if self.ml_generator.loaded:
-            self.ml_generator.temperature = temperature
             try:
-                generated = self.ml_generator.generate_continuation(self.composition,note,duration,bpm)
+                generated, selection, diagnostics = collaborate(self.ml_generator, *request)
                 active_model = True
                 model_name = (f"LSTM {self.ml_generator.config.get('layers')}x"
                               f"{self.ml_generator.config.get('hidden_size')}")
             except Exception as exc:
-                if self.lora.enabled.get():
+                if lora_enabled:
                     raise RuntimeError(f'LoRA generation failed: {exc}; no fallback was generated') from exc
                 error = f"LSTM inference failed: {exc}"
-                generated = self.generator.generate_continuation(self.composition,note,duration,bpm)
-                model_name = "rule-based fallback"
         else:
             error = getattr(self.ml_generator,"load_error",None) or "Trained LSTM checkpoint unavailable"
-            generated = self.generator.generate_continuation(self.composition,note,duration,bpm)
+        if not active_model:
+            generated, selection, diagnostics = collaborate(self.generator, *request, learned=False)
             model_name = "rule-based fallback"
         latency = perf_counter()-started
         config = self.ml_generator.config
@@ -298,7 +303,8 @@ class MusicApp:
                     "composition_end":composition_end,
                     "continuation_boundary":continuation_boundary,
                     "timeline_diagnostics":timeline_diagnostics,
-                    "inference_timeline_diagnostics":getattr(self.ml_generator,"last_timeline_diagnostics",None),
+                    "collaboration":selection,
+                    "inference_timeline_diagnostics":diagnostics,
                     "ai_generated_events":[e.__dict__.copy() for e in generated]}
         try:
             self.root.after(0,lambda:self._finish_generation(note,duration,bpm,chosen_at,generated,

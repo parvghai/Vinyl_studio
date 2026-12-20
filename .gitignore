@@ -7,6 +7,7 @@
 !/startup.py
 !/ai_generator.py
 !/composition.py
+!/collaboration.py
 !/config.py
 !/gui.py
 !/display_config.py
@@ -17,6 +18,7 @@
 !/zen_widgets.py
 !/tests/
 /tests/*
+!/tests/test_collaboration.py
 !/tests/test_display_config.py
 !/ml/
 /ml/*

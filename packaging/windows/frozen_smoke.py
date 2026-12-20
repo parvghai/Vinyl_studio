@@ -89,9 +89,22 @@ def run(report_path):
                 if report['frozen']:
                     assert not LOG_DIR.is_relative_to(APP_DIR)
                 record('startup, CPU model load, LoRA off, writable-data separation')
+                def set_collaboration():
+                    app.mode_box.set('Resolve')
+                    app.dial.event_generate('<Button-1>', x=app.dial.winfo_width()//2, y=2)
+                    assert abs(app.freedom.get()-50) <= 1
+                    app.dial.event_generate('<MouseWheel>', delta=120)
+                    assert abs(app.freedom.get()-55) <= 1
+                    return app.freedom.get()
+                freedom = ui(set_collaboration)
                 ui(lambda: (app.bpm.set(120), app.temperature.set(.65), app.duration.set('2 seconds')))
                 ui(lambda: app._choose_note('C'))
                 generated(1)
+                turn = app.composition.interactions[-1]
+                selection = turn.metadata['collaboration']
+                assert selection['mode'] == 'Resolve' and selection['freedom'] == freedom
+                assert len(selection['scores']) == 4 and turn.events[-1].pitch == 60
+                record('collaboration dial, ranking and resolution on C')
                 record('note selection and real baseline AI generation; tempo/duration/temperature')
                 ui(app._play)
                 time.sleep(.15)
@@ -107,8 +120,10 @@ def run(report_path):
                 record('playback scheduling, pause/resume, seek, stop')
                 ui(app._regenerate)
                 generated(1)
+                assert app.composition.interactions[-1].metadata['collaboration']['motif'] == [60]
                 ui(lambda: app._choose_note('D'))
                 generated(2)
+                assert app.composition.interactions[-1].metadata['collaboration']['motif'] == [60,62]
                 ui(app._undo)
                 assert len(app.composition.interactions) == 1
                 record('regenerate and undo')
@@ -121,9 +136,11 @@ def run(report_path):
                     ui(app._export_log)
                 assert json.loads(session.read_text())['events']
                 ui(app._clear)
+                ui(lambda: (app.mode.set('Follow'), app.freedom.set(0)))
                 with patch('tkinter.filedialog.askopenfilename', return_value=str(session)):
                     ui(app._restore)
                 assert len(app.composition.interactions) == 1
+                assert ui(app.freedom.get) == freedom and ui(app.mode.get) == 'Resolve'
                 ui(app._save_log)
                 assert app._autosave_path.exists()
                 ui(app._save_preferences)
@@ -159,6 +176,8 @@ def run(report_path):
                     actual = ui(lambda: [app.root.winfo_width(), app.root.winfo_height()])
                     ui(lambda: app._switch_view('Circular'))
                     def check_circle():
+                        assert app.mode_box.winfo_ismapped() and app.dial.winfo_ismapped()
+                        assert app.info.winfo_width() >= app.info.winfo_reqwidth()-2
                         circles = [app.visual.coords(i) for i in app.visual.find_all() if app.visual.type(i) == 'oval']
                         assert circles, 'Missing vinyl'
                         assert all(abs((b[2]-b[0])-(b[3]-b[1])) < 1 for b in circles)

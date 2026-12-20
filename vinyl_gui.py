@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from gui import MusicApp
+from collaboration import MODES, NAMES
 from config import LOG_DIR
 from zen_widgets import CollapsibleSettings, landscape, vinyl_angle, load_preferences, save_preferences
 from vinyl_view import event_marks, seek_events, restore_composition
@@ -146,8 +147,11 @@ class VinylStudio(MusicApp):
         top=tk.Frame(work,bg=BG); top.pack(fill='x')
         label(top,'02 / THE LISTENING ROOM',9,MUTED).pack(side='left')
         label(top,'STEREO  /  静',9,SUB).pack(side='right')
-        label(work,'Untitled co-creation',24,TEXT).pack(anchor='w',pady=(10,4))
-        self.info=label(work,'',9); self.info.pack(anchor='w')
+        heading=tk.Frame(work,bg=BG)
+        heading.pack(fill='x',pady=(8,0))
+        self._collaboration_controls(heading)
+        label(heading,'Untitled co-creation',24,TEXT).pack(anchor='w',pady=(2,4))
+        self.info=label(heading,'',9); self.info.pack(anchor='w')
         self.visual=DesignCanvas(work,bg=BG,highlightthickness=0,height=180)
         self.visual.pack(fill='both',expand=True,pady=(8,0)); self.record=self.visual
         self.visual.bind('<Configure>',lambda e:self._draw_timeline())
@@ -173,6 +177,65 @@ class VinylStudio(MusicApp):
         self.bottom_landscape.bind('<Configure>',lambda e:self._paint_landscapes())
         self.sequence=label(work,'',8,wraplength=800,anchor='w')
         self.sequence.pack(fill='x',pady=(8,0))
+
+    def _collaboration_controls(self, parent):
+        dial = self.dial = tk.Canvas(parent, width=70, height=70, bg=BG, bd=0,
+                                    highlightthickness=0, takefocus=True, cursor='hand2')
+        dial.pack(side='right')
+        caption = tk.Frame(parent, bg=BG)
+        caption.pack(side='right', padx=(14, 4))
+        label(caption, 'CREATIVE FREEDOM', 8).pack(anchor='e')
+        label(caption, 'Close  /  Explore', 9, TEXT).pack(anchor='e')
+        modes = tk.Frame(parent, bg=BG)
+        modes.pack(side='right')
+        label(modes, 'COLLABORATION', 8).pack(anchor='w')
+        self.mode_box = ttk.Combobox(modes, values=list(MODES), textvariable=self.mode,
+                                     width=19, state='readonly')
+        self.mode_box.pack(fill='x', pady=2)
+        self._busy_controls.append(self.mode_box)
+        hint = label(modes, MODES[self.mode.get()], 8)
+        hint.pack(anchor='w')
+        self.mode.trace_add('write', lambda *_: hint.config(text=MODES[self.mode.get()]))
+
+        def draw(*_):
+            dial.delete('all')
+            size = min(dial.winfo_width(), dial.winfo_height())
+            if size < 4:
+                return
+            c, r = size/2, size*.41
+            value = self.freedom.get()
+            for extent, color in [(-280, BORDER), (-2.8*value, TEXT)]:
+                dial.create_arc(c-r,c-r,c+r,c+r,start=230,extent=extent,
+                                style='arc',outline=color,width=max(2,size*.045))
+            angle = math.radians(230-2.8*value)
+            x, y = c+r*math.cos(angle), c-r*math.sin(angle)
+            d = size*.065
+            dial.create_oval(x-d,y-d,x+d,y+d,fill=TEXT,outline=BG)
+            dial.create_text(c,c,text=f'{value}%',fill=TEXT,font=(FONT,-round(size*.21),'bold'))
+            if dial.focus_get() == dial:
+                dial.create_line(c-r,c+r,c+r,c+r,fill=SUB)
+
+        def adjust(value):
+            if not self._generating:
+                self.freedom.set(max(0,min(100,round(value))))
+            return 'break'
+
+        def rotate(event):
+            dial.focus_set()
+            angle = math.degrees(math.atan2(event.x-dial.winfo_width()/2,
+                                            dial.winfo_height()/2-event.y))
+            return adjust(50+angle/2.8)
+
+        for event in ('<Configure>', '<FocusIn>', '<FocusOut>'):
+            dial.bind(event, draw)
+        for event in ('<Button-1>', '<B1-Motion>'):
+            dial.bind(event, rotate)
+        for key, step in [('Left',-5),('Down',-5),('Right',5),('Up',5)]:
+            dial.bind('<'+key+'>', lambda e,s=step: adjust(self.freedom.get()+s))
+        dial.bind('<Home>', lambda e: adjust(0))
+        dial.bind('<End>', lambda e: adjust(100))
+        dial.bind('<MouseWheel>', lambda e: adjust(self.freedom.get()+(5 if e.delta>0 else -5)))
+        self.freedom.trace_add('write', draw)
 
     def _save_preferences(self):
         try:
@@ -295,7 +358,14 @@ class VinylStudio(MusicApp):
             c.create_text(sx,cy+sr+30,text='TIMELINE / SECONDS',fill=SUB,font=(FONT,9))
             self._center=None
         pitches=[e.pitch for e in self.composition.events]
-        self.details.config(text=f'Pitch {min(pitches,default=60)}–{max(pitches,default=72)} MIDI  /  {count} steps  /  1⁄16 note grid  /  event timing preserved')
+        details = f'Pitch {min(pitches,default=60)}–{max(pitches,default=72)} MIDI  /  {count} steps  /  1⁄16 note grid'
+        if self.composition.interactions:
+            meta = self.composition.interactions[-1].metadata
+            settings = meta.get('collaboration') if isinstance(meta,dict) else None
+            motif = settings.get('motif') if isinstance(settings,dict) else None
+            if isinstance(motif,list) and 1 <= len(motif) <= 3 and all(type(p) is int for p in motif):
+                details += '  /  Motif  ' + ' · '.join(NAMES[p % 12] for p in motif)
+        self.details.config(text=details)
 
     def _history(self):
         c=self.history; c.delete('all')
@@ -377,7 +447,16 @@ class VinylStudio(MusicApp):
             self.player.stop(); self.player._position=0
             self.composition=composition
             if hasattr(self,'_autosave_path'): del self._autosave_path
-            if composition.interactions: self.bpm.set(composition.interactions[-1].bpm)
+            if composition.interactions:
+                last = composition.interactions[-1]
+                self.bpm.set(last.bpm)
+                settings = last.metadata.get('collaboration') if isinstance(last.metadata,dict) else None
+                if isinstance(settings,dict):
+                    if settings.get('mode') in tuple(MODES):
+                        self.mode.set(settings['mode'])
+                    value = settings.get('freedom')
+                    if type(value) is int and 0 <= value <= 100:
+                        self.freedom.set(value)
             self._refresh(); self.status.set('Session restored; future edits save a new session')
         except (ValueError,KeyError,TypeError,OSError) as exc:
             messagebox.showerror('Cannot restore session',str(exc))

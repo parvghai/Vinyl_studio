@@ -53,6 +53,25 @@ Both trained models are included in `models/runtime/` (about 96 MB combined). A 
 
 LoRA starts OFF. If you have a compatible adapter, enable LoRA, choose **Browse**, and apply its `.pt` file. Adapters are optional and are supplied separately. The compact models retain compatibility with adapters for their original training checkpoints.
 
+### Collaborating with the model (source version)
+
+Try playing C, E and G on successive turns. Choose **Follow** and lower **Creative Freedom** to encourage an echo. Switch to **Develop** and press **Regenerate** to hear another interpretation of the same cue. Undo removes the last turn. Regenerate replaces it using the current controls.
+
+| Mode | Musical direction |
+| --- | --- |
+| Follow | Echo the remembered human notes |
+| Develop | Transpose and vary their intervals |
+| Answer | Move against your last pitch change |
+| Surprise | Favor less familiar pitch classes |
+| Contrast | Favor a different register and note density |
+| Resolve | End on your selected note |
+
+Click or drag around the dial, scroll over it, or focus it and use the arrow keys. Home and End select 0% and 100%. The default **Develop / 50%** keeps the base temperature unchanged. Lower freedom favors closer matches. Higher freedom increases sampling temperature and rewards novelty. These are preferences, except for the fixed final note in Resolve.
+
+Memory uses the most frequent three-note human cue sequence, including the current cue, with recent ties preferred. It also tracks the last four replies for register, density and recent pitches. Memory follows the composition through undo, clear and restore. It does not update the model weights.
+
+Each model turn ranks three sampled replies and one variation that keeps the first reply's timing and dynamics. Only the winner enters playback and the composition. Session JSON stores the motif, mode, freedom, effective temperature, candidate scores and zero-based winner index under each interaction's `metadata.collaboration`. Restoring a session recalls its last mode and freedom when available.
+
 ## Included models
 
 | Model | Architecture | Inference file |
